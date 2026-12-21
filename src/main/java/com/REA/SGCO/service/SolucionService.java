@@ -1,5 +1,7 @@
 package com.REA.SGCO.service;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +39,22 @@ public class SolucionService {
         return guardar(buscar(id), request);
     }
 
+    @Transactional(readOnly = true)
+public List<SolucionResponse> listarPorError(Long idError) {
+    errorRepository.findByIdAndActivoTrue(idError)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Error no encontrado"));
+    return repository.findByErrorIdAndActivoTrueOrderById(idError).stream()
+            .map(SolucionResponse::de)
+            .toList();
+}
+
+@Transactional(readOnly = true)
+public SolucionResponse obtener(Long id) {
+    return SolucionResponse.de(buscar(id));
+}
+
+
     // Borrado lógico
     public void eliminar(Long id) {
         buscar(id).setActivo(false);
@@ -52,4 +70,10 @@ public class SolucionService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Solución no encontrada"));
     }
+
+    
+
+
+
+
 }
